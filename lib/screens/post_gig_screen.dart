@@ -81,7 +81,9 @@ Row(
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                  onPressed: () {}, child: const Text('Post Gig')),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Post Gig'),
+              ),
             ),
           ],
         ),

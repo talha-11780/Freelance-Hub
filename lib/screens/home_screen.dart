@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'auth_screen.dart';
+import 'detail_screen.dart';
+import 'post_gig_screen.dart';
 import '../widgets/gig_card.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -9,7 +12,32 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('FreelanceHub',
     style: TextStyle(fontFamily: 'Pacifico', fontSize: 24)),
-        actions: const [Icon(Icons.search), SizedBox(width: 12)],
+        actions: [
+          IconButton(
+            tooltip: 'Post a Gig',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PostGigScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.add_circle_outline),
+          ),
+          const Icon(Icons.search),
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const AuthScreen()),
+              );
+            },
+            icon: const Icon(Icons.logout),
+          ),
+          const SizedBox(width: 12),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -28,17 +56,48 @@ class HomeScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               ),
             ),
-            const GigCard(title: 'Logo Design', seller: 'Ali Khan',
-    image: 'assets/images/gig1.jpeg', price: 25, rating: 4.8),
-const GigCard(title: 'Flutter App Development', seller: 'Sara Ahmed',
-    image: 'assets/images/gig4.jpeg', price: 150, rating: 4.9),
-const GigCard(title: 'Content Writing', seller: 'Usman Ali',
-    image: 'assets/images/gig2.jpeg', price: 15, rating: 4.5),
-const GigCard(title: 'Video Editing', seller: 'Hina Malik',
-    image: 'assets/images/gig3.jpeg', price: 40, rating: 4.7),
+            GigCard(
+              title: 'Logo Design',
+              seller: 'Ali Khan',
+              image: 'assets/images/gig1.jpeg',
+              price: 25,
+              rating: 4.8,
+              onTap: () => _openGigDetails(context),
+            ),
+            GigCard(
+              title: 'Flutter App Development',
+              seller: 'Sara Ahmed',
+              image: 'assets/images/gig4.jpeg',
+              price: 150,
+              rating: 4.9,
+              onTap: () => _openGigDetails(context),
+            ),
+            GigCard(
+              title: 'Content Writing',
+              seller: 'Usman Ali',
+              image: 'assets/images/gig2.jpeg',
+              price: 15,
+              rating: 4.5,
+              onTap: () => _openGigDetails(context),
+            ),
+            GigCard(
+              title: 'Video Editing',
+              seller: 'Hina Malik',
+              image: 'assets/images/gig3.jpeg',
+              price: 40,
+              rating: 4.7,
+              onTap: () => _openGigDetails(context),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  void _openGigDetails(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DetailScreen()),
     );
   }
 }

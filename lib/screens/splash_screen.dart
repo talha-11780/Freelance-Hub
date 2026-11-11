@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'auth_screen.dart';
+
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
   @override
@@ -52,11 +54,15 @@ class SplashScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                    color: Colors.white, strokeWidth: 3),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AuthScreen()),
+                  );
+                },
+                icon: const Icon(Icons.home),
+                label: const Text('Get Started'),
               ),
               const SizedBox(height: 40),
             ],
