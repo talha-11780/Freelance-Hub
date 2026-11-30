@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
 
 class DetailScreen extends StatelessWidget {
-  const DetailScreen({super.key});
+  final String title;
+  final String seller;
+  final String image;
+  final String category;
+  final int price;
+  final double rating;
+
+  const DetailScreen({
+    super.key,
+    required this.title,
+    required this.seller,
+    required this.image,
+    required this.category,
+    required this.price,
+    required this.rating,
+  });
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -16,41 +32,52 @@ class DetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-           Image.asset('assets/images/gig4.jpeg',
-    width: double.infinity, fit: BoxFit.fitWidth),
+            Image.asset(
+              image,
+              width: double.infinity,
+              fit: BoxFit.fitWidth,
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Flutter App Development',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.person),
-                      SizedBox(width: 6),
-                      Text('Sara Ahmed'),
-                      Spacer(),
-                      Icon(Icons.star, color: Colors.amber),
-                      Text(' 4.9'),
+                      const Icon(Icons.person),
+                      const SizedBox(width: 6),
+                      Text(seller),
+                      const Spacer(),
+                      const Icon(Icons.star, color: Colors.amber),
+                      Text(' $rating'),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(children: [Icon(Icons.attach_money), Text('150')]),
-                      Row(children: [Icon(Icons.timer), Text(' 7 days')]),
-                      Row(children: [Icon(Icons.category), Text(' Development')]),
+                      Row(
+                        children: [
+                          const Icon(Icons.attach_money),
+                          Text('$price'),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.category),
+                          Text(' $category'),
+                        ],
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  const Text('Description',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  const Text(
-                      'I will build a clean, responsive Flutter mobile app for Android and iOS based on your requirements.'),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,

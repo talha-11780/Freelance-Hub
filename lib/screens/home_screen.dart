@@ -62,7 +62,15 @@ class HomeScreen extends StatelessWidget {
               image: 'assets/images/gig1.jpeg',
               price: 25,
               rating: 4.8,
-              onTap: () => _openGigDetails(context),
+              onTap: () => _openGigDetails(
+                context,
+                title: 'Logo Design',
+                seller: 'Ali Khan',
+                image: 'assets/images/gig1.jpeg',
+                category: 'Design',
+                price: 25,
+                rating: 4.8,
+              ),
             ),
             GigCard(
               title: 'Flutter App Development',
@@ -70,7 +78,15 @@ class HomeScreen extends StatelessWidget {
               image: 'assets/images/gig4.jpeg',
               price: 150,
               rating: 4.9,
-              onTap: () => _openGigDetails(context),
+              onTap: () => _openGigDetails(
+                context,
+                title: 'Flutter App Development',
+                seller: 'Sara Ahmed',
+                image: 'assets/images/gig4.jpeg',
+                category: 'Development',
+                price: 150,
+                rating: 4.9,
+              ),
             ),
             GigCard(
               title: 'Content Writing',
@@ -78,7 +94,15 @@ class HomeScreen extends StatelessWidget {
               image: 'assets/images/gig2.jpeg',
               price: 15,
               rating: 4.5,
-              onTap: () => _openGigDetails(context),
+              onTap: () => _openGigDetails(
+                context,
+                title: 'Content Writing',
+                seller: 'Usman Ali',
+                image: 'assets/images/gig2.jpeg',
+                category: 'Writing',
+                price: 15,
+                rating: 4.5,
+              ),
             ),
             GigCard(
               title: 'Video Editing',
@@ -86,7 +110,15 @@ class HomeScreen extends StatelessWidget {
               image: 'assets/images/gig3.jpeg',
               price: 40,
               rating: 4.7,
-              onTap: () => _openGigDetails(context),
+              onTap: () => _openGigDetails(
+                context,
+                title: 'Video Editing',
+                seller: 'Hina Malik',
+                image: 'assets/images/gig3.jpeg',
+                category: 'Video Editing',
+                price: 40,
+                rating: 4.7,
+              ),
             ),
           ],
         ),
@@ -94,10 +126,27 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _openGigDetails(BuildContext context) {
+  void _openGigDetails(
+    BuildContext context, {
+    required String title,
+    required String seller,
+    required String image,
+    required String category,
+    required int price,
+    required double rating,
+  }) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const DetailScreen()),
+      MaterialPageRoute(
+        builder: (_) => DetailScreen(
+          title: title,
+          seller: seller,
+          image: image,
+          category: category,
+          price: price,
+          rating: rating,
+        ),
+      ),
     );
   }
 }

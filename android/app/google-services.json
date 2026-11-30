@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "75999203623",
+    "project_id": "freelance-hub-bcace",
+    "storage_bucket": "freelance-hub-bcace.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:75999203623:android:0bdac74828daeafd0ad902",
+        "android_client_info": {
+          "package_name": "com.example.freelancehub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApRXUIVuAOlEiaTyoawbNyKLdVxIcSyww"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
