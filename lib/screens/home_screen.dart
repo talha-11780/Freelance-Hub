@@ -307,7 +307,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 border: const OutlineInputBorder(),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (value) {
+  setState(() {});
+  _saveSearch(value);
+},
               onSubmitted: _saveSearch,
             ),
           ),
