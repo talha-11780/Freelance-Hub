@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+import '../services/auth_service.dart';
+import '../services/gig_repository.dart';
 import 'home_screen.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  final AuthService? authService;
+  final GigRepository? gigRepository;
+
+  const AuthScreen({super.key, this.authService, this.gigRepository});
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -12,6 +18,8 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   bool _isLogin = true;
   bool _hidePassword = true;
+  bool _isSubmitting = false;
+  late final AuthService _authService;
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -21,17 +29,62 @@ class _AuthScreenState extends State<AuthScreen> {
   static const Color _deepTeal = Color(0xFF004D40);
   static const Color _teal = Colors.teal;
 
-  void _continueToHome() {
+  @override
+  void initState() {
+    super.initState();
+    _authService = widget.authService ?? FirebaseAuthService();
+  }
+
+  Future<void> _continueToHome() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => HomeScreen(
-          userName: _nameController.text.trim(),
-          userEmail: _emailController.text.trim(),
+    setState(() => _isSubmitting = true);
+    try {
+      final user = _isLogin
+          ? await _authService.signIn(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            )
+          : await _authService.createAccount(
+              name: _nameController.text.trim(),
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            );
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(
+            userId: user.id,
+            userName: user.displayName,
+            userEmail: user.email,
+            authService: _authService,
+            gigRepository: widget.gigRepository,
+          ),
         ),
-      ),
-    );
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_authErrorMessage(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  String _authErrorMessage(FirebaseAuthException error) {
+    return switch (error.code) {
+      'email-already-in-use' => 'An account already exists for this email.',
+      'invalid-credential' ||
+      'user-not-found' ||
+      'wrong-password' => 'Email or password is incorrect.',
+      'weak-password' => 'Choose a stronger password.',
+      'network-request-failed' =>
+        'Check your internet connection and try again.',
+      'too-many-requests' => 'Too many attempts. Please wait and try again.',
+      _ => error.message ?? 'Authentication failed. Please try again.',
+    };
   }
 
   @override
@@ -223,7 +276,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton(
-                            onPressed: _continueToHome,
+                            onPressed: _isSubmitting ? null : _continueToHome,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: _deepTeal,
                               foregroundColor: Colors.white,
@@ -231,13 +284,22 @@ class _AuthScreenState extends State<AuthScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: Text(
-                              _isLogin ? 'Login' : 'Create Account',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            child: _isSubmitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    _isLogin ? 'Login' : 'Create Account',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                           ),
                         ),
                         const SizedBox(height: 18),

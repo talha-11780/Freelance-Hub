@@ -7,7 +7,9 @@ import '../models/gig.dart';
 import '../widgets/gig_image.dart';
 
 class PostGigScreen extends StatefulWidget {
-  const PostGigScreen({super.key});
+  final Gig? gig;
+
+  const PostGigScreen({super.key, this.gig});
 
   @override
   State<PostGigScreen> createState() => _PostGigScreenState();
@@ -24,12 +26,35 @@ class _PostGigScreenState extends State<PostGigScreen> {
   Uint8List? _imageBytes;
   String? _imageFileName;
 
+  @override
+  void initState() {
+    super.initState();
+    final gig = widget.gig;
+    if (gig == null) return;
+    _titleController.text = gig.title;
+    _sellerController.text = gig.seller;
+    _categoryController.text = gig.category;
+    _priceController.text = gig.price.toString();
+    _deliveryController.text = gig.deliveryDays.toString();
+    _descriptionController.text = gig.description;
+    _imageBytes = gig.imageBytes;
+    if (gig.imageBytes != null || gig.image != null) {
+      _imageFileName = 'Current image';
+    }
+  }
+
   Future<void> _pickImage() async {
     final selectedFile = await FilePicker.pickFile(type: FileType.image);
     if (selectedFile == null) return;
 
     final bytes = await selectedFile.readAsBytes();
     if (!mounted) return;
+    if (bytes.lengthInBytes > Gig.maxStoredImageBytes) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Choose an image smaller than 512 KB.')),
+      );
+      return;
+    }
     setState(() {
       _imageBytes = bytes;
       _imageFileName = selectedFile.name;
@@ -53,12 +78,16 @@ class _PostGigScreenState extends State<PostGigScreen> {
     Navigator.pop(
       context,
       Gig(
+        id: widget.gig?.id,
         title: _titleController.text.trim(),
         seller: _sellerController.text.trim(),
         category: _categoryController.text.trim(),
         price: int.parse(_priceController.text.trim()),
-        rating: 5.0,
-        imageBytes: _imageBytes,
+        rating: widget.gig?.rating ?? 5.0,
+        image: _imageBytes == null ? widget.gig?.image : null,
+        imageBytes: _imageBytes ?? widget.gig?.imageBytes,
+        deliveryDays: int.parse(_deliveryController.text.trim()),
+        description: _descriptionController.text.trim(),
       ),
     );
   }
@@ -66,7 +95,9 @@ class _PostGigScreenState extends State<PostGigScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Post a Gig')),
+      appBar: AppBar(
+        title: Text(widget.gig == null ? 'Post a Gig' : 'Edit Gig'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -165,7 +196,11 @@ class _PostGigScreenState extends State<PostGigScreen> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: GigImage(imageBytes: _imageBytes, height: 150),
+                  child: GigImage(
+                    assetPath: _imageBytes == null ? widget.gig?.image : null,
+                    imageBytes: _imageBytes ?? widget.gig?.imageBytes,
+                    height: 150,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -195,7 +230,7 @@ class _PostGigScreenState extends State<PostGigScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _submit,
-                  child: const Text('Post Gig'),
+                  child: Text(widget.gig == null ? 'Post Gig' : 'Save Changes'),
                 ),
               ),
             ],

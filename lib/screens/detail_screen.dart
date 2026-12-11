@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import '../models/gig.dart';
@@ -11,7 +12,10 @@ class DetailScreen extends StatelessWidget {
   final String? category;
   final int? price;
   final double? rating;
-  final VoidCallback? onDelete;
+  final int? deliveryDays;
+  final String? description;
+  final Future<void> Function()? onEdit;
+  final Future<void> Function()? onDelete;
 
   const DetailScreen({
     super.key,
@@ -22,6 +26,9 @@ class DetailScreen extends StatelessWidget {
     this.category,
     this.price,
     this.rating,
+    this.deliveryDays,
+    this.description,
+    this.onEdit,
     this.onDelete,
   });
 
@@ -34,6 +41,8 @@ class DetailScreen extends StatelessWidget {
     final gigCategory = gig?.category ?? category ?? '';
     final gigPrice = gig?.price ?? price ?? 0;
     final gigRating = gig?.rating ?? rating ?? 0;
+    final gigDeliveryDays = gig?.deliveryDays ?? deliveryDays ?? 1;
+    final gigDescription = gig?.description ?? description ?? '';
     final heroTag = gig == null ? null : 'gig-image-${gig!.title}';
 
     return Scaffold(
@@ -105,15 +114,51 @@ class DetailScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  Text('Delivery: $gigDeliveryDays day(s)'),
+                  if (gigDescription.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(gigDescription, style: const TextStyle(fontSize: 16)),
+                  ],
                   const SizedBox(height: 24),
+                  if (onEdit != null) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: onEdit,
+                        icon: const Icon(Icons.edit),
+                        label: const Text('Edit Gig'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: onDelete == null
                           ? () {}
-                          : () {
-                              onDelete!();
-                              Navigator.pop(context);
+                          : () async {
+                              try {
+                                await onDelete!();
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Gig deleted'),
+                                    ),
+                                  );
+                                  Navigator.pop(context);
+                                }
+                              } on FirebaseException catch (error) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        error.message ?? 'Could not delete the gig. Please try again.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
                             },
                       icon: Icon(
                         onDelete == null ? Icons.shopping_cart : Icons.delete,

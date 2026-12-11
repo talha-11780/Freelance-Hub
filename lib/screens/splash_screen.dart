@@ -1,9 +1,30 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import 'auth_screen.dart';
+import 'home_screen.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
+
+  void _continue(BuildContext context) {
+    final authService = FirebaseAuthService();
+    final user = authService.currentUser;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => user == null
+            ? AuthScreen(authService: authService)
+            : HomeScreen(
+                userId: user.id,
+                userName: user.displayName,
+                userEmail: user.email,
+                authService: authService,
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -66,12 +87,7 @@ class SplashScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AuthScreen()),
-                  );
-                },
+                onPressed: () => _continue(context),
                 icon: const Icon(Icons.home),
                 label: const Text('Get Started'),
               ),
