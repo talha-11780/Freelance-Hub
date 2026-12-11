@@ -12,15 +12,35 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   bool _isLogin = true;
   bool _hidePassword = true;
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
 
   static const Color _deepTeal = Color(0xFF004D40);
   static const Color _teal = Colors.teal;
 
   void _continueToHome() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(
+        builder: (_) => HomeScreen(
+          userName: _nameController.text.trim(),
+          userEmail: _emailController.text.trim(),
+        ),
+      ),
     );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
   }
 
   @override
@@ -72,133 +92,171 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE0F2F1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildModeButton('Login', isLogin: true),
-                            _buildModeButton('Sign Up', isLogin: false),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        _isLogin ? 'Welcome Back!' : 'Create Account',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: _deepTeal,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _isLogin
-                            ? 'Login to your FreelanceHub account'
-                            : 'Join FreelanceHub and get started',
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                      const SizedBox(height: 22),
-                      if (!_isLogin) ...[
-                        _buildField(
-                          label: 'Full Name',
-                          hint: 'Enter your full name',
-                          icon: Icons.person_outline,
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-                      _buildField(
-                        label: 'Email Address',
-                        hint: 'Enter your email',
-                        icon: Icons.email_outlined,
-                        keyboardType: TextInputType.emailAddress,
-                      ),
-                      const SizedBox(height: 18),
-                      _buildField(
-                        label: 'Password',
-                        hint: 'Enter your password',
-                        icon: Icons.lock_outline,
-                        obscureText: _hidePassword,
-                        suffixIcon: IconButton(
-                          tooltip: _hidePassword
-                              ? 'Show password'
-                              : 'Hide password',
-                          onPressed: () {
-                            setState(() => _hidePassword = !_hidePassword);
-                          },
-                          icon: Icon(
-                            _hidePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE0F2F1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              _buildModeButton('Login', isLogin: true),
+                              _buildModeButton('Sign Up', isLogin: false),
+                            ],
                           ),
                         ),
-                      ),
-                      if (!_isLogin) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          _isLogin ? 'Welcome Back!' : 'Create Account',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: _deepTeal,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _isLogin
+                              ? 'Login to your FreelanceHub account'
+                              : 'Join FreelanceHub and get started',
+                          style: const TextStyle(color: Colors.black54),
+                        ),
+                        const SizedBox(height: 22),
+                        if (!_isLogin) ...[
+                          _buildField(
+                            label: 'Full Name',
+                            hint: 'Enter your full name',
+                            icon: Icons.person_outline,
+                            controller: _nameController,
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                ? 'Name is required'
+                                : null,
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                        _buildField(
+                          label: 'Email Address',
+                          hint: 'Enter your email',
+                          icon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                          controller: _emailController,
+                          validator: (value) {
+                            final email = value?.trim() ?? '';
+                            if (email.isEmpty) return 'Email is required';
+                            if (!RegExp(r'^[^@]+@[^@]+\.[^@]+')
+                                .hasMatch(email)) {
+                              return 'Enter a valid email';
+                            }
+                            return null;
+                          },
+                        ),
                         const SizedBox(height: 18),
                         _buildField(
-                          label: 'Confirm Password',
-                          hint: 'Confirm your password',
+                          label: 'Password',
+                          hint: 'Enter your password',
                           icon: Icons.lock_outline,
-                          obscureText: true,
-                        ),
-                      ],
-                      if (_isLogin) ...[
-                        const SizedBox(height: 12),
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            'Forgot Password?',
-                            style: TextStyle(
-                              color: _deepTeal,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: _continueToHome,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _deepTeal,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Text(
-                            _isLogin ? 'Login' : 'Create Account',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Center(
-                        child: TextButton(
-                          onPressed: () {
-                            setState(() => _isLogin = !_isLogin);
+                          obscureText: _hidePassword,
+                          controller: _passwordController,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Password is required';
+                            }
+                            if (value.length < 6) {
+                              return 'Password must be at least 6 characters';
+                            }
+                            return null;
                           },
-                          child: Text(
-                            _isLogin
-                                ? "Don't have an account? Sign Up"
-                                : 'Already have an account? Login',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: _teal),
+                          suffixIcon: IconButton(
+                            tooltip: _hidePassword
+                                ? 'Show password'
+                                : 'Hide password',
+                            onPressed: () {
+                              setState(() => _hidePassword = !_hidePassword);
+                            },
+                            icon: Icon(
+                              _hidePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        if (!_isLogin) ...[
+                          const SizedBox(height: 18),
+                          _buildField(
+                            label: 'Confirm Password',
+                            hint: 'Confirm your password',
+                            icon: Icons.lock_outline,
+                            obscureText: true,
+                            controller: _confirmController,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please confirm your password';
+                              }
+                              if (value != _passwordController.text) {
+                                return 'Passwords do not match';
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                        if (_isLogin) ...[
+                          const SizedBox(height: 12),
+                          const Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              'Forgot Password?',
+                              style: TextStyle(
+                                color: _deepTeal,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: _continueToHome,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _deepTeal,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              _isLogin ? 'Login' : 'Create Account',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Center(
+                          child: TextButton(
+                            onPressed: () {
+                              setState(() => _isLogin = !_isLogin);
+                            },
+                            child: Text(
+                              _isLogin
+                                  ? "Don't have an account? Sign Up"
+                                  : 'Already have an account? Login',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: _teal),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -233,13 +291,17 @@ class _AuthScreenState extends State<AuthScreen> {
     TextInputType? keyboardType,
     bool obscureText = false,
     Widget? suffixIcon,
+    TextEditingController? controller,
+    String? Function(String?)? validator,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
-        TextField(
+        TextFormField(
+          controller: controller,
+          validator: validator,
           keyboardType: keyboardType,
           obscureText: obscureText,
           decoration: InputDecoration(

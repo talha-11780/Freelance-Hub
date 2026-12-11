@@ -26,7 +26,11 @@ class SplashScreen extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: const [
-                    BoxShadow(color: Colors.black26, blurRadius: 20, offset: Offset(0, 8)),
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 20,
+                      offset: Offset(0, 8),
+                    ),
                   ],
                 ),
                 child: ClipRRect(
@@ -35,22 +39,29 @@ class SplashScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text('FreelanceHub',
-                  style: TextStyle(
-                      fontFamily: 'Pacifico',
-                      fontSize: 38,
-                      color: Colors.white)),
+              const Text(
+                'FreelanceHub',
+                style: TextStyle(
+                  fontFamily: 'Pacifico',
+                  fontSize: 38,
+                  color: Colors.white,
+                ),
+              ),
               const SizedBox(height: 8),
-              const Text('Hire talent. Get work done.',
-                  style: TextStyle(fontSize: 16, color: Colors.white70)),
+              const Text(
+                'Hire talent. Get work done.',
+                style: TextStyle(fontSize: 16, color: Colors.white70),
+              ),
               const Spacer(flex: 3),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.work_outline, color: Colors.white70, size: 18),
                   SizedBox(width: 6),
-                  Text('Find. Hire. Succeed.',
-                      style: TextStyle(color: Colors.white70)),
+                  Text(
+                    'Find. Hire. Succeed.',
+                    style: TextStyle(color: Colors.white70),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),

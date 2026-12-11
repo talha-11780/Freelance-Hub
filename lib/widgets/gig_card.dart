@@ -1,19 +1,28 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+import 'gig_image.dart';
+
 class GigCard extends StatelessWidget {
-  final String title, seller, image;
+  final String title, seller;
+  final String? image;
+  final Uint8List? imageBytes;
   final int price;
   final double rating;
   final VoidCallback? onTap;
+  final String? heroTag;
 
   const GigCard({
     super.key,
     required this.title,
     required this.seller,
-    required this.image,
+    this.image,
+    this.imageBytes,
     required this.price,
     required this.rating,
     this.onTap,
+    this.heroTag,
   });
 
   @override
@@ -29,12 +38,22 @@ class GigCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  image,
-                  width: 80,
-                  height: 80,
-                  fit: BoxFit.cover,
-                ),
+                child: heroTag == null
+                    ? GigImage(
+                        assetPath: image,
+                        imageBytes: imageBytes,
+                        width: 80,
+                        height: 80,
+                      )
+                    : Hero(
+                        tag: heroTag!,
+                        child: GigImage(
+                          assetPath: image,
+                          imageBytes: imageBytes,
+                          width: 80,
+                          height: 80,
+                        ),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(

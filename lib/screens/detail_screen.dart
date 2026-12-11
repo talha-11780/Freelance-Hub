@@ -1,25 +1,41 @@
 import 'package:flutter/material.dart';
 
+import '../models/gig.dart';
+import '../widgets/gig_image.dart';
+
 class DetailScreen extends StatelessWidget {
-  final String title;
-  final String seller;
-  final String image;
-  final String category;
-  final int price;
-  final double rating;
+  final Gig? gig;
+  final String? title;
+  final String? seller;
+  final String? image;
+  final String? category;
+  final int? price;
+  final double? rating;
+  final VoidCallback? onDelete;
 
   const DetailScreen({
     super.key,
-    required this.title,
-    required this.seller,
-    required this.image,
-    required this.category,
-    required this.price,
-    required this.rating,
+    this.gig,
+    this.title,
+    this.seller,
+    this.image,
+    this.category,
+    this.price,
+    this.rating,
+    this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
+    final gigTitle = gig?.title ?? title ?? '';
+    final gigSeller = gig?.seller ?? seller ?? '';
+    final gigImage = gig?.image ?? image ?? '';
+    final gigImageBytes = gig?.imageBytes;
+    final gigCategory = gig?.category ?? category ?? '';
+    final gigPrice = gig?.price ?? price ?? 0;
+    final gigRating = gig?.rating ?? rating ?? 0;
+    final heroTag = gig == null ? null : 'gig-image-${gig!.title}';
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -32,18 +48,29 @@ class DetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.asset(
-              image,
-              width: double.infinity,
-              fit: BoxFit.fitWidth,
-            ),
+            heroTag == null
+                ? GigImage(
+                    assetPath: gigImage,
+                    imageBytes: gigImageBytes,
+                    width: double.infinity,
+                    fit: BoxFit.fitWidth,
+                  )
+                : Hero(
+                    tag: heroTag,
+                    child: GigImage(
+                      assetPath: gigImage,
+                      imageBytes: gigImageBytes,
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
+                    ),
+                  ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    gigTitle,
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -54,10 +81,10 @@ class DetailScreen extends StatelessWidget {
                     children: [
                       const Icon(Icons.person),
                       const SizedBox(width: 6),
-                      Text(seller),
+                      Text(gigSeller),
                       const Spacer(),
                       const Icon(Icons.star, color: Colors.amber),
-                      Text(' $rating'),
+                      Text(' $gigRating'),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -67,13 +94,13 @@ class DetailScreen extends StatelessWidget {
                       Row(
                         children: [
                           const Icon(Icons.attach_money),
-                          Text('$price'),
+                          Text('$gigPrice'),
                         ],
                       ),
                       Row(
                         children: [
                           const Icon(Icons.category),
-                          Text(' $category'),
+                          Text(' $gigCategory'),
                         ],
                       ),
                     ],
@@ -82,9 +109,16 @@ class DetailScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.shopping_cart),
-                      label: const Text('Hire Now'),
+                      onPressed: onDelete == null
+                          ? () {}
+                          : () {
+                              onDelete!();
+                              Navigator.pop(context);
+                            },
+                      icon: Icon(
+                        onDelete == null ? Icons.shopping_cart : Icons.delete,
+                      ),
+                      label: Text(onDelete == null ? 'Hire Now' : 'Delete Gig'),
                     ),
                   ),
                 ],
